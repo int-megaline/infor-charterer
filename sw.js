@@ -1,7 +1,7 @@
 // 조선3사 임원 현황 & 조직도 — minimal service worker (installable PWA shell)
 // Network-first for the page itself (so Jeffrey always sees the latest data refresh),
 // cache-first fallback for everything else so the app still opens offline.
-const CACHE = 'shipyard-org-v1';
+const CACHE = 'shipyard-org-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
