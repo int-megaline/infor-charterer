@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>html{visibility:hidden;}</style>
+<meta name="robots" content="noindex">
+<title>원클릭 회사 브리핑</title>
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --card:#ffffff; --ink:#14171c; --sub:#5c6270; --line:#e2e4e9; --chip:#f2f3f6;
+  --accent:#3f6fb8; --good:#2f8558; --on-accent:#ffffff; --warn:#9a5b00;
+  --page:var(--chip); --panel:var(--card); --line-strong:var(--line); --muted:var(--sub); --ink-soft:var(--sub); --cat-power:var(--accent);
+  --font-sans:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif; --font-mono:var(--font-sans);
+  --radius:14px; --shadow:0 2px 10px rgba(20,25,35,.07),0 1px 2px rgba(20,25,35,.08); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d0f14; --card:#171a21; --ink:#eef0f4; --sub:#9aa0ad; --line:#2a2e38; --chip:#1e2229;
+  --accent:#8fb2e8; --good:#7fdba0; --on-accent:#0d0f14; --warn:#e3b65a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d0f14; --card:#171a21; --ink:#eef0f4; --sub:#9aa0ad; --line:#2a2e38; --chip:#1e2229;
+  --accent:#8fb2e8; --good:#7fdba0; --on-accent:#0d0f14; --warn:#e3b65a; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);line-height:1.6}
+button,input{font:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#authForm button[type="submit"]{color:var(--on-accent)}
+header{background:var(--ink);color:var(--bg);padding:20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.bar h1{font-size:19px;margin:0 auto 0 0}
+.back{color:inherit;font-size:13px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.back:hover{text-decoration:underline}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;flex:none}
+.icon-btn svg{width:18px;height:18px}
+header .auth-logout-btn{color:inherit}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+#form{padding:16px;display:flex;gap:10px;flex-wrap:wrap}
+#company{flex:1;min-width:200px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:12px 14px;font-size:16px}
+#company:focus{outline:2px solid var(--accent)}
+#go{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer}
+#go:disabled{opacity:.55;cursor:default}
+.help{font-size:12.5px;color:var(--sub);margin:10px 2px 0}
+#recents{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.recent{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+#status{margin-top:18px;padding:16px 18px;font-size:14px;display:flex;gap:10px;align-items:center}
+#status.err{color:var(--warn)}
+#status[hidden]{display:none}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+.err .spin{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+#report{margin-top:18px}
+.top{padding:20px}
+.top h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+.meta{font-size:12.5px;color:var(--sub)}
+.sec{padding:18px 20px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.sec h3{font-size:14px;margin:0 0 8px}
+.sec p{margin:0}
+.sec ul{margin:0;padding-left:18px}
+.sec li+li{margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--chip);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat .up{color:var(--good)}
+.stat span,.date{font-size:12.5px;color:var(--sub)}
+.people{display:flex;gap:8px;flex-wrap:wrap}
+.people span{background:var(--chip);border-radius:999px;padding:6px 12px;font-size:13px}
+summary{cursor:pointer;font-weight:700}
+summary+ol{margin:10px 0 0;padding-left:20px}
+.sec a{color:var(--accent)}
+</style>
+<link rel="stylesheet" href="auth-gate.css">
+</head>
+<body>
+
+<div id="authGate" class="auth-gate">
+  <div class="auth-card">
+    <p class="auth-brand">MEGALINE</p>
+    <p class="auth-sub">원클릭 회사 브리핑 로그인</p>
+    <form id="authForm">
+      <input type="email" id="authEmail" placeholder="이메일" autocomplete="username" required>
+      <input type="password" id="authPassword" placeholder="비밀번호" autocomplete="current-password" required>
+      <button type="submit">로그인</button>
+      <p class="auth-error" id="authError" hidden></p>
+    </form>
+    <a href="#" id="authForgot" class="auth-forgot">비밀번호를 잊으셨나요?</a>
+  </div>
+</div>
+<script>
+  // Optimistic reveal: if this browser was signed in last time, show the page
+  // immediately instead of waiting for Firebase's async session check (that
+  // check still runs via auth-gate.js and will correct this if it was wrong).
+  (function () {
+    try {
+      if (localStorage.getItem("mgChartererBriefingAuthed") === "1") {
+        var g = document.getElementById("authGate");
+        if (g) g.style.display = "none";
+        document.documentElement.style.visibility = "visible";
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<header><div class="bar">
+  <div style="margin-right:auto"><a class="back" href="./">← 고객사 조직 현황</a><h1>원클릭 회사 브리핑</h1></div>
+  <button class="icon-btn" id="themeToggle" type="button" aria-label="라이트·다크 전환" title="라이트·다크 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+  <form id="form" class="panel">
+    <input id="company" maxlength="60" required aria-label="회사명" placeholder="회사명 입력 (예: HMM, 현대글로비스)" autocomplete="off">
+    <button id="go">브리핑 생성</button>
+  </form>
+  <p class="help">공개 보도·공시를 웹검색으로 수집함. 결과는 AI가 정리하므로 중요한 수치는 출처 확인이 필요함.</p>
+  <div id="recents"></div>
+  <div id="status" class="panel" role="status" hidden><i class="spin"></i><span id="statusText"></span></div>
+  <article id="report" class="panel" hidden></article>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), root=document.documentElement;
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+  const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+  const saved=load('mgBriefingTheme'); if(saved==='dark'||saved==='light') root.dataset.theme=saved;
+  $('themeToggle').onclick=()=>{
+    const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark'; save('mgBriefingTheme',root.dataset.theme);
+  };
+
+  let recents=[]; try{const r=JSON.parse(load('mgBriefingRecents')||'[]');if(Array.isArray(r))recents=r;}catch(e){}
+  function drawRecents(){
+    $('recents').replaceChildren(...recents.map(n=>{const b=el('button',n,'recent');b.type='button';b.onclick=()=>{if($('go').disabled)return;$('company').value=n;run();};return b;}));
+  }
+  drawRecents();
+
+  function status(text,isErr){$('status').hidden=!text;$('status').className='panel'+(isErr?' err':'');$('statusText').textContent=text||'';}
+
+  function section(title,...nodes){const s=el('section',null,'sec');s.append(el('h3',title),...nodes);return s;}
+  function bullets(items){const u=el('ul');items.forEach(i=>{const li=el('li');li.append(i);u.append(li);});return u;}
+
+  function render(d,remaining){
+    const box=$('report'), top=el('div',null,'top');
+    top.append(el('h2',d.company),el('div',new Date().toLocaleString('ko-KR')+' 생성 · 오늘 남은 조회 '+remaining+'회','meta'));
+    const out=[top];
+    out.push(section('회사 개요',el('p',d.overview)));
+    out.push(section('조직 · 사무실',bullets(['조직: '+d.org.structure,'직원 수: '+d.org.headcount,...d.offices.map(o=>o.label+': '+o.address)])));
+    if(d.financials.length){
+      const g=el('div',null,'stats');
+      d.financials.forEach(f=>{const s=el('div',null,'stat');s.append(el('b',({up:'▲ ',down:'▼ '}[f.trend]||'')+f.value,f.trend==='up'?'up':''),el('span',f.label));g.append(s);});
+      out.push(section('재무 하이라이트',g));
+    }
+    if(d.news.length) out.push(section('최근 뉴스',bullets(d.news.map(n=>{const s=el('span');s.append(el('span',n.date+' ','date'),n.text);return s;}))));
+    if(d.people.length){const g=el('div',null,'people');d.people.forEach(p=>g.append(el('span',p.name+' · '+p.role)));out.push(section('주요 인물',g));}
+    if(d.checkpoints.length) out.push(section('미팅 체크포인트',bullets(d.checkpoints)));
+    const det=el('details',null,'sec'), ol=el('ol');
+    d.sources.forEach(s=>{const li=el('li');if(/^https?:\/\//.test(s.url)){const a=el('a',s.title||s.url);a.href=s.url;a.target='_blank';a.rel='noopener';li.append(a);}else li.textContent=s.title;ol.append(li);});
+    det.append(el('summary','출처 '+d.sources.length+'건'),ol); out.push(det);
+    box.replaceChildren(...out); box.hidden=false;
+  }
+
+  const KNOWN=['unauthenticated','permission-denied','invalid-argument','resource-exhausted','unavailable'];
+  async function run(){
+    const name=$('company').value.trim(); if(!name) return;
+    $('go').disabled=true; $('report').hidden=true;
+    const t0=Date.now(), tick=()=>status('"'+name+'" 웹검색·정리 중… '+Math.round((Date.now()-t0)/1000)+'초');
+    tick(); const timer=setInterval(tick,1000);
+    try{
+      const call=firebase.app().functions('asia-northeast3').httpsCallable('companyBriefing',{timeout:300000});
+      const {data}=await call({company:name});
+      render(data.briefing,data.remaining); clearInterval(timer); status('');
+      recents=[name,...recents.filter(n=>n!==name)].slice(0,6); save('mgBriefingRecents',JSON.stringify(recents)); drawRecents();
+    }catch(e){
+      clearInterval(timer);
+      const code=String(e&&e.code||'').replace('functions/','');
+      status(KNOWN.includes(code)&&/[가-힣]/.test(e.message)?e.message:'서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.',true);
+    }finally{clearInterval(timer);$('go').disabled=false;}
+  }
+  $('form').addEventListener('submit',e=>{e.preventDefault();if(!$('go').disabled)run();});
+})();
+</script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
+<script defer src="auth-gate.js"></script>
+</body>
+</html>
